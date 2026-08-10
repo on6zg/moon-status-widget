@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moon-status-widget — live demo</title>
+<link rel="stylesheet" href="moon-widget.css">
+<style>
+  body{
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width:680px; margin:0 auto; padding:2rem 1.25rem 4rem; color:#1f2733;
+    background:#f4f6f9;
+  }
+  h1{ font-size:1.5rem; }
+  p{ line-height:1.6; }
+  code{ background:#e6e9ef; padding:.1em .35em; border-radius:4px; font-size:.9em; }
+  pre{ background:#161b24; color:#e6e9ef; padding:1rem; border-radius:8px; overflow-x:auto; font-size:.85rem; }
+  .controls{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:1rem 0; }
+  .controls input{ padding:.5rem .6rem; border:1px solid #cbd2dd; border-radius:6px; font-size:1rem; }
+  .controls button{ padding:.5rem .9rem; border:2px solid #4a90e2; background:#4a90e2; color:#fff;
+    border-radius:999px; font-weight:600; cursor:pointer; }
+  @media (prefers-color-scheme:dark){
+    body{ background:#0f131a; color:#e6e9ef; }
+    code{ background:#2a3240; }
+    .controls input{ background:#161b24; color:#e6e9ef; border-color:#2a3240; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🌙 moon-status-widget</h1>
+<p>A tiny, self-contained live Moon status card for amateur radio / EME operators.
+   Enter a Maidenhead grid locator and watch it update — everything runs in your
+   browser, no API keys or server needed.</p>
+
+<div class="controls">
+  <input id="loc-input" type="text" value="JO21WA" maxlength="6" size="8"
+         aria-label="Maidenhead grid locator" placeholder="e.g. JO21WA">
+  <button id="loc-go">Show Moon</button>
+</div>
+
+<!-- The whole widget: one empty div. Markup is generated for you. -->
+<div id="demo-widget" class="moon-status-widget" data-locator="JO21WA"></div>
+
+<h2>Embed it on your own site</h2>
+<p>Copy <code>suncalc.js</code>, <code>moon-widget.js</code> and
+   <code>moon-widget.css</code> to your site, then add:</p>
+<pre>&lt;link rel="stylesheet" href="moon-widget.css"&gt;
+
+&lt;!-- pick ONE: a grid locator... --&gt;
+&lt;div class="moon-status-widget" data-locator="JO21WA"&gt;&lt;/div&gt;
+&lt;!-- ...or plain latitude/longitude --&gt;
+&lt;div class="moon-status-widget" data-lat="51.02" data-lon="5.875"&gt;&lt;/div&gt;
+
+&lt;script src="suncalc.js"&gt;&lt;/script&gt;
+&lt;script src="moon-widget.js"&gt;&lt;/script&gt;</pre>
+
+<script src="suncalc.js"></script>
+<script src="moon-widget.js"></script>
+<script>
+  (function () {
+    var input = document.getElementById('loc-input');
+    var btn = document.getElementById('loc-go');
+    var widget = document.getElementById('demo-widget');
+    function apply() {
+      var v = input.value.trim().toUpperCase();
+      if (!MoonStatusWidget.locatorToLatLon(v)) { input.focus(); input.select(); return; }
+      widget.setAttribute('data-locator', v);
+      widget.removeAttribute('data-msw-ready');
+      widget.innerHTML = '';
+      MoonStatusWidget.initCard(widget);
+    }
+    btn.addEventListener('click', apply);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply(); });
+  })();
+</script>
+
+</body>
+</html>
